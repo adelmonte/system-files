@@ -13,7 +13,7 @@ provides=('esysusers' 'etmpfiles')
 conflicts=('esysusers' 'etmpfiles')
 replaces=('esysusers' 'etmpfiles')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('4413e06954635d191c401983dd79216d67921bdc01aaee6b373778d695e1c055')
 options=('!lto')
 
 prepare() {
