@@ -12,8 +12,8 @@ makedepends=('cargo')
 provides=('esysusers' 'etmpfiles')
 conflicts=('esysusers' 'etmpfiles')
 replaces=('esysusers' 'etmpfiles')
-source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('4413e06954635d191c401983dd79216d67921bdc01aaee6b373778d695e1c055')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('489aff200eb1936b0f2ae161c53bc2637b73c925ca2b0bd11d0a1ebf7c239576')
 options=('!lto')
 
 prepare() {
