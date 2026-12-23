@@ -1,0 +1,130 @@
+.TH TMPFILES.D 5 "" "system-files" ""
+.SH NAME
+tmpfiles.d \- files and folders to create, clean and remove
+.SH SYNOPSIS
+/etc/tmpfiles.d/*.conf
+.br
+/run/tmpfiles.d/*.conf
+.br
+/usr/local/lib/tmpfiles.d/*.conf
+.br
+/usr/lib/tmpfiles.d/*.conf
+.SH DESCRIPTION
+.BR etmpfiles (8)
+reads these lists. Packages ship theirs in /usr/lib/tmpfiles.d; yours go in /etc/tmpfiles.d. A file hides those of the same name in the folders further down this list, so a link to /dev/null turns a packaged one off. All files are read in the order of their names, whichever folder they're in.
+.PP
+Each line has up to seven fields. Fields left out, or
+.BR \- ,
+mean the default. Lines that start with # are comments.
+.PP
+.nf
+#Type  Path         Mode  User  Group  Age  Argument
+d      /run/app     0755  app   app
+f      /etc/app.id  0640  root  app    \-    none
+d      /tmp         1777  root  root   10d
+.fi
+.PP
+When two lines say what the same path is, the first counts and the other is reported. Folders are made before what's in them, whatever the order of the lines. Missing folders on the way to a path are made too, owned by root with mode 0755.
+.SH TYPES
+.TP
+.BR f ", " f+
+Create a file with the argument in it. With +, also replace what an existing one holds.
+.TP
+.BR w ", " w+
+Write the argument to an existing file, or with + add it at the end. Follows links. No newline is added.
+.TP
+.B d
+Create a folder. With an age, its contents are cleaned.
+.TP
+.B D
+The same, and
+.B \-\-remove
+empties it, except for what has a line of its own.
+.TP
+.B e
+Adjust and clean an existing folder.
+.TP
+.BR v ", " q ", " Q
+The same as d.
+.TP
+.BR L ", " L+ ", " L?
+Create a link to the argument, or to the file of the same name in /usr/share/factory. With +, replace what's there. With ?, only if what it points to exists.
+.TP
+.BR C ", " C+
+Copy the file or folder the argument names, or the one of the same name in /usr/share/factory, if the path doesn't exist or is an empty folder. With +, also add what's missing to a folder that isn't empty.
+.TP
+.BR p ", " p+
+Create a named pipe.
+.TP
+.BR c ", " c+ ", " b ", " b+
+Create a character or block device; the argument is its number, like 10:200.
+.TP
+.B x
+Don't clean this path, nor anything in it.
+.TP
+.B X
+Don't clean this path itself; what's in it may go.
+.TP
+.B r
+Remove a file or an empty folder.
+.TP
+.B R
+Remove a file, or a folder with everything in it.
+.TP
+.BR z ", " Z
+Set the mode and owner of an existing path. Z does the same for everything in it.
+.TP
+.BR h ", " H
+Set file attributes, as
+.BR chattr (1)
+does: +C, for example. H also for everything in it.
+.TP
+.BR k ", " k+ ", " K ", " K+
+Set file capabilities, like cap_net_raw+ep. K also for everything in it.
+.PP
+The paths of w, e, x, X, r, R, z, Z, h, H, k and K lines can have the wildcards *, ?, [...] and {a,b}.
+.SH MODIFIERS
+After the type:
+.TP
+.B !
+Only with
+.BR \-\-boot .
+.TP
+.B \-
+If this can't be created, don't count it as a failure.
+.TP
+.B =
+If something of another kind is in the way, delete it.
+.TP
+.B ~
+The argument is Base64. For f and w.
+.TP
+.B ^
+The argument is the name of a file in $CREDENTIALS_DIRECTORY that holds the text. Without it, the line is skipped. For f and w.
+.SH MODE, USER AND GROUP
+With a colon in front, a value is only used for something new. A mode with ~ in front only allows what the file already allows: no execute permission if nobody has it now.
+.SH AGE
+How long something may go unused, such as 10d, 1h30m or 2w. The units are us, ms, s, m, h, d, w, M (month) and y. 0 means always. Something is only deleted when all its times are further back: last read, created, changed and last written; for folders, not when they were changed.
+.PP
+Letters before a colon pick the times to look at: a (read), b (created), c (changed) and m (written) for files, and the same in capitals for folders. If only files have letters, folders stay, and the other way round. a:1w deletes files nobody has read for a week.
+.PP
+~ in front keeps what lies directly in the folder.
+.PP
+Paths with a line of their own are left out of cleaning, and so are other file systems, devices, sockets in use, files with the sticky bit, and files and folders that a program has locked with
+.BR flock (2).
+.SH SPECIFIERS
+.nf
+%t  /run                  %b  boot ID
+%S  /var/lib              %m  machine ID
+%C  /var/cache            %H  host name
+%L  /var/log              %l  host name up to the first dot
+%T  /tmp                  %v  kernel version
+%V  /var/tmp              %a  architecture
+%h  /root                 %%  a percent sign
+%u, %g  root              %U, %G  0
+%o, %w, %B, %W, %M, %A  ID, VERSION_ID, BUILD_ID, VARIANT_ID,
+                        IMAGE_ID and IMAGE_VERSION of os\-release
+.fi
+.SH SEE ALSO
+.BR etmpfiles (8),
+.BR sysusers.d (5)

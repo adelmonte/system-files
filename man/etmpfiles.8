@@ -1,0 +1,69 @@
+.TH ETMPFILES 8 "" "system-files" ""
+.SH NAME
+etmpfiles \- create, adjust, clean and remove files and folders
+.SH SYNOPSIS
+.B etmpfiles
+.IR COMMAND ...
+.RI [ OPTION ...]
+.RI [ LIST ...]
+.SH DESCRIPTION
+Does what the lists in
+.BR tmpfiles.d (5)
+say. With
+.IR LIST ,
+only those are read: a file name, a path, or
+.B \-
+for standard input. Several commands can be given at once; deleting goes before creating.
+.SH COMMANDS
+.TP
+.B \-\-create
+Make what's missing and set owners and modes.
+.TP
+.B \-\-clean
+Delete what's older than the age in its line.
+.TP
+.B \-\-remove
+Delete what r and R lines name, and empty the folders of D lines.
+.TP
+.B \-\-cat\-config
+Print the lists.
+.TP
+.B \-\-tldr
+Print the lists without comments.
+.SH OPTIONS
+.TP
+.B \-\-boot
+Also do lines marked
+.BR ! ,
+which are only safe while booting.
+.TP
+.BI \-\-prefix= PATH
+Only paths under
+.IR PATH .
+Can be given more than once.
+.TP
+.BI \-\-exclude\-prefix= PATH
+No paths under
+.IR PATH .
+.TP
+.B \-E
+No paths under /dev, /proc, /run and /sys.
+.TP
+.BI \-\-root= PATH
+Work on another system, whose root folder is
+.IR PATH .
+Its lists, users and groups are used.
+.TP
+.B \-\-graceful
+Skip lines whose user or group doesn't exist, without a word.
+.TP
+.B \-\-inline
+The arguments are lines, not files.
+.TP
+.BR \-n ", " \-\-dry\-run
+Say what would be done, and do nothing.
+.SH EXIT STATUS
+0 if all went well, 65 if a line couldn't be understood or names an unknown user or group, 73 if something couldn't be done, 1 for anything else.
+.SH SEE ALSO
+.BR tmpfiles.d (5),
+.BR esysusers (8)

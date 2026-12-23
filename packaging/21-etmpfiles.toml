@@ -1,0 +1,7 @@
+description = "Creating temporary files..."
+when = "after"
+run = ["/usr/bin/etmpfiles", "--create"]
+
+[[trigger]]
+on = ["install", "upgrade"]
+paths = ["usr/lib/tmpfiles.d/*.conf"]

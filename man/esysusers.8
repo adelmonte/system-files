@@ -1,0 +1,39 @@
+.TH ESYSUSERS 8 "" "system-files" ""
+.SH NAME
+esysusers \- create system users and groups
+.SH SYNOPSIS
+.B esysusers
+.RI [ OPTION ...]
+.RI [ LIST ...]
+.SH DESCRIPTION
+Adds the users and groups that the lists in
+.BR sysusers.d (5)
+name to /etc/passwd, /etc/shadow, /etc/group and /etc/gshadow. Those that exist are left as they are. With
+.IR LIST ,
+only those are read: a file name, a path, or
+.B \-
+for standard input.
+.PP
+The previous version of each changed file is kept, as /etc/passwd\- and so on.
+.SH OPTIONS
+.TP
+.B \-\-cat\-config
+Print the lists.
+.TP
+.B \-\-tldr
+Print the lists without comments.
+.TP
+.BI \-\-root= PATH
+Work on another system, whose root folder is
+.IR PATH .
+.TP
+.B \-\-inline
+The arguments are lines, not files.
+.TP
+.BR \-n ", " \-\-dry\-run
+Say what would be done, and do nothing.
+.SH EXIT STATUS
+0 if all went well, 65 if a line couldn't be used, 1 for anything else.
+.SH SEE ALSO
+.BR sysusers.d (5),
+.BR etmpfiles (8)

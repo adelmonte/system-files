@@ -1,0 +1,55 @@
+.TH SYSUSERS.D 5 "" "system-files" ""
+.SH NAME
+sysusers.d \- system users and groups to create
+.SH SYNOPSIS
+/etc/sysusers.d/*.conf
+.br
+/run/sysusers.d/*.conf
+.br
+/usr/local/lib/sysusers.d/*.conf
+.br
+/usr/lib/sysusers.d/*.conf
+.SH DESCRIPTION
+.BR esysusers (8)
+reads these lists. A file hides those of the same name in the folders further down, so a link to /dev/null turns a packaged one off.
+.PP
+.nf
+#Type  Name   ID   Comment       Home      Shell
+u!     web    33   "Web server"  /srv/web
+g      sound
+m      web    sound
+.fi
+.PP
+Fields left out, or
+.BR \- ,
+mean the default. A comment with spaces goes in quotes.
+.SH TYPES
+.TP
+.B u
+Create a user, and a group of the same name. Nobody can log in to it with a password.
+.TP
+.B u!
+The same, and the account is locked as expired, so no other way in works either. Best for most.
+.TP
+.B g
+Create a group.
+.TP
+.B m
+Add the user to the group in the third field. Both are created if they're missing.
+.TP
+.B r
+Take automatic numbers from this range, such as 500\-900. Without such a line they come from 999 down to 100.
+.SH ID
+A number;
+.B \-
+for a free one; or a full path, to take the number of that file's owner. For users also
+.IR number : number
+or
+.IR number : group ,
+for a main group that isn't the user's own. That group has to exist or have a g line. A number that's taken isn't used twice: another is picked, and it says so.
+.SH DEFAULTS
+The home is /, the shell /usr/bin/nologin (/bin/sh for user number 0). Homes aren't created: use
+.BR tmpfiles.d (5).
+.SH SEE ALSO
+.BR esysusers (8),
+.BR tmpfiles.d (5)

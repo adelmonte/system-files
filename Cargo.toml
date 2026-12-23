@@ -1,0 +1,17 @@
+[package]
+name = "system-files"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Creates the files, folders, users and groups a system needs, from tmpfiles.d and sysusers.d"
+
+[dependencies]
+libc = "0.2"
+rustix = { version = "1.1", features = ["fs", "process", "time"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

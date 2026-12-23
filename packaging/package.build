@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+pkgname=system-files
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Creates the files, folders, users and groups a system needs, from tmpfiles.d and sysusers.d'
+arch=('x86_64')
+url='https://github.com/adelmonte/system-files'
+license=('GPL-3.0-or-later')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+# The two packages built from systemd's source that it takes over from.
+provides=('esysusers' 'etmpfiles')
+conflicts=('esysusers' 'etmpfiles')
+replaces=('esysusers' 'etmpfiles')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/${CARGO_BUILD_TARGET:-.}/release/{etmpfiles,esysusers} -t "$pkgdir/usr/bin"
+  install -Dm644 tmpfiles.d/*.conf -t "$pkgdir/usr/lib/tmpfiles.d"
+  install -Dm644 sysusers.d/*.conf -t "$pkgdir/usr/lib/sysusers.d"
+  # What etc.conf copies when /etc has none
+  install -Dm644 factory/*.conf -t "$pkgdir/usr/share/factory/etc"
+  install -Dm644 packaging/{20-esysusers,21-etmpfiles}.toml -t "$pkgdir/usr/share/native/hooks"
+  install -Dm644 man/*.5 -t "$pkgdir/usr/share/man/man5"
+  install -Dm644 man/*.8 -t "$pkgdir/usr/share/man/man8"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,7 @@
+description = "Creating system user accounts..."
+when = "after"
+run = ["/usr/bin/esysusers"]
+
+[[trigger]]
+on = ["install", "upgrade"]
+paths = ["usr/lib/sysusers.d/*.conf"]
