@@ -6,7 +6,7 @@ pkgdesc='Creates the files, folders, users and groups a system needs, from tmpfi
 arch=('x86_64')
 url='https://github.com/adelmonte/system-files'
 license=('GPL-3.0-or-later')
-depends=('gcc-libs' 'glibc')
+depends=('glibc' 'libgcc')
 makedepends=('cargo')
 # The two packages built from systemd's source that it takes over from.
 provides=('esysusers' 'etmpfiles')
