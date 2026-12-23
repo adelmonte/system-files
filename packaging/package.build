@@ -1,7 +1,7 @@
 # Maintainer: adelmonte
 pkgname=system-files
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Creates the files, folders, users and groups a system needs, from tmpfiles.d and sysusers.d'
 arch=('x86_64')
 url='https://github.com/adelmonte/system-files'
